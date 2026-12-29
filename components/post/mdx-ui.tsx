@@ -15,7 +15,13 @@ export const Callout = (props: PropsWithChildren) => {
   );
 };
 
-export const Image = async ({ src, alt }: { src: string; alt: string }) => {
+export const MarkdownImage = async ({
+  src,
+  alt,
+}: {
+  src: string;
+  alt: string;
+}) => {
   const dimensions = await getImageDimensions(src);
   return (
     <>
@@ -33,6 +39,113 @@ export const Image = async ({ src, alt }: { src: string; alt: string }) => {
         </span>
       )}
     </>
+  );
+};
+
+interface ImageProps {
+  src: string;
+  alt: string;
+  width?: number;
+}
+
+export const Image = async ({ src, alt, width }: ImageProps) => {
+  const dimensions = await getImageDimensions(src);
+
+  return (
+    <LightboxImage
+      src={dimensions?.src ?? src}
+      alt={alt}
+      width={width}
+      intrinsicWidth={dimensions?.width}
+      intrinsicHeight={dimensions?.height}
+      className="my-8"
+      imageClassName="rounded-md"
+    />
+  );
+};
+
+interface ImageTableItem {
+  src: string;
+  alt: string;
+}
+
+interface ImageTableProps {
+  images: ImageTableItem[];
+  direction?: "horizontal" | "vertical";
+  border?: boolean;
+}
+
+export const ImageTable = async ({
+  images,
+  direction = "horizontal",
+  border = false,
+}: ImageTableProps) => {
+  if (images.length === 0) {
+    return null;
+  }
+
+  const resolvedImages = await Promise.all(
+    images.map(async (image) => ({
+      ...image,
+      dimensions: await getImageDimensions(image.src),
+    })),
+  );
+  const isHorizontal = direction === "horizontal";
+  const borderClass = border ? "border border-gray-200" : "border-0";
+
+  return (
+    <div className="not-prose my-8 w-full">
+      <table
+        className="w-full border-separate"
+        style={{
+          tableLayout: isHorizontal ? "fixed" : "auto",
+          borderSpacing: isHorizontal ? "8px 0" : "0 8px",
+          width: isHorizontal ? "calc(100% + 16px)" : "100%",
+          marginLeft: isHorizontal ? -8 : 0,
+          marginTop: isHorizontal ? 0 : -8,
+          marginBottom: isHorizontal ? 0 : -8,
+        }}
+      >
+        <tbody>
+          {isHorizontal ? (
+            <tr>
+              {resolvedImages.map((image, index) => (
+                <td
+                  key={`${image.src}-${index}`}
+                  className={`p-0 align-top ${borderClass}`}
+                >
+                  <LightboxImage
+                    src={image.dimensions?.src ?? image.src}
+                    alt={image.alt}
+                    fill
+                    intrinsicWidth={image.dimensions?.width}
+                    intrinsicHeight={image.dimensions?.height}
+                    className="m-0"
+                    imageClassName="rounded-md"
+                  />
+                </td>
+              ))}
+            </tr>
+          ) : (
+            resolvedImages.map((image, index) => (
+              <tr key={`${image.src}-${index}`}>
+                <td className={`p-0 ${borderClass}`}>
+                  <LightboxImage
+                    src={image.dimensions?.src ?? image.src}
+                    alt={image.alt}
+                    fill
+                    intrinsicWidth={image.dimensions?.width}
+                    intrinsicHeight={image.dimensions?.height}
+                    className="m-0"
+                    imageClassName="rounded-md"
+                  />
+                </td>
+              </tr>
+            ))
+          )}
+        </tbody>
+      </table>
+    </div>
   );
 };
 

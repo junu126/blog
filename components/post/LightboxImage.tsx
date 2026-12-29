@@ -15,6 +15,7 @@ interface LightboxImageProps {
   src: string;
   alt: string;
   width?: number;
+  fill?: boolean;
   intrinsicWidth?: number;
   intrinsicHeight?: number;
   className?: string;
@@ -25,6 +26,7 @@ export const LightboxImage = ({
   src,
   alt,
   width,
+  fill = false,
   intrinsicWidth,
   intrinsicHeight,
   className = "",
@@ -78,7 +80,9 @@ export const LightboxImage = ({
         ref={triggerRef}
         type="button"
         aria-label={accessibleName}
-        className={`group block w-fit max-w-full cursor-zoom-in border-0 bg-transparent p-0 text-left ${className}`}
+        className={`group block max-w-full cursor-zoom-in border-0 bg-transparent p-0 text-left ${
+          fill ? "w-full" : "w-fit"
+        } ${className}`}
         style={triggerStyle}
         onClick={() => setIsOpen(true)}
       >

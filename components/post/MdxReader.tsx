@@ -7,7 +7,14 @@ import remarkBreaks from "remark-breaks";
 import remarkGfm from "remark-gfm";
 
 import { trustedMdxPolicy } from "./mdx-policy";
-import { A, Callout, Image, ImageWithText } from "./mdx-ui";
+import {
+  A,
+  Callout,
+  Image,
+  ImageTable,
+  ImageWithText,
+  MarkdownImage,
+} from "./mdx-ui";
 import { PostTableOfContents } from "./PostTableOfContents";
 
 interface Props {
@@ -61,8 +68,10 @@ export const PostBody = ({ content }: Props) => {
               </div>
             ),
             a: A,
-            img: Image,
+            img: MarkdownImage,
             blockquote: Callout,
+            Image,
+            ImageTable,
             ImageWithText,
           }}
         />
