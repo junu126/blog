@@ -3,6 +3,7 @@ import {
   postMetadata,
   postPath,
   postStructuredData,
+  llmsText,
   serializeJsonLd,
   PERSON_ID,
   WEBSITE_ID,
@@ -63,4 +64,18 @@ test("article entities resolve to the same author, publisher and website", () =>
   });
   expect(graph[1]).toMatchObject({ "@id": PERSON_ID, "@type": "Person" });
   expect(graph[2]).toMatchObject({ "@id": WEBSITE_ID, "@type": "WebSite" });
+});
+
+test("llms.txt lists each post under its section with an absolute URL", () => {
+  const text = llmsText([
+    post,
+    { ...post, slug: "a", tag: "articles", title: "기술 글" },
+  ]);
+  expect(text.startsWith("# junukim.me\n")).toBe(true);
+  expect(text).toContain(
+    "## Articles\n\n- [기술 글](https://junukim.me/articles/a): 설명",
+  );
+  expect(text).toContain(
+    `## Thoughts\n\n- [글 제목](https://junukim.me/thoughts/${encodeURIComponent(post.slug)}): 설명`,
+  );
 });

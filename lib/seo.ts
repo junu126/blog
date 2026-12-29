@@ -130,3 +130,27 @@ export function postStructuredData(post: Post) {
 export function serializeJsonLd(data: unknown) {
   return JSON.stringify(data).replace(/</g, "\\u003c");
 }
+
+// llms.txt (https://llmstxt.org): a plain-text map of the site for AI search tools.
+export function llmsText(posts: Post[]) {
+  const line = (post: Post) =>
+    `- [${post.title}](${new URL(postPath(post), SITE_URL).href}): ${post.description}`;
+  const section = (title: string, items: Post[]) =>
+    items.length ? [`## ${title}`, "", ...items.map(line), ""] : [];
+  return [
+    "# junukim.me",
+    "",
+    `> ${SITE_DESCRIPTION}`,
+    "",
+    `- [이력서](${SITE_URL}/resume): ${AUTHOR.name}의 경력과 프로젝트`,
+    "",
+    ...section(
+      "Articles",
+      posts.filter((post) => post.tag === "articles"),
+    ),
+    ...section(
+      "Thoughts",
+      posts.filter((post) => post.tag !== "articles"),
+    ),
+  ].join("\n");
+}
